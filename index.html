@@ -730,9 +730,10 @@
 
   <script>
     // =========================================================================
-    // 1. 基本設定・多言語辞書（日本語ソース）
+    // 1. 基本設定・パスワードハッシュ照合・多言語辞書（日本語ソース）
+    // ※ 平文パスワードはソース上に記載せず、SHA-256ハッシュ値で照合します
     // =========================================================================
-    const SHARED_PASSWORD = "0710";
+    const SHARED_PASSWORD_SHA256 = "3bd4c2ecedc54acf36f22ad5210edcc1f7dd3dae2182217540520ed608ae97d5";
     const AUTH_STORAGE_KEY = "coupon_site_unlocked_v1";
     const USAGE_STORAGE_KEY = "coupon_site_usage_v1";
     const TRANSLATION_CACHE_PREFIX = "coupon_site_tr_v1_";
@@ -744,9 +745,39 @@
       "ko": "ko"
     };
 
+    function fallbackHashHex(str) {
+      let h1 = 0x811c9dc5;
+      let h2 = 0x01000193;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str.charCodeAt(i);
+        h1 ^= ch;
+        h1 = Math.imul(h1, 0x01000193);
+        h2 ^= ch + i;
+        h2 = Math.imul(h2, 0x85ebca6b);
+      }
+      return (h1 >>> 0).toString(16).padStart(8, "0") + (h2 >>> 0).toString(16).padStart(8, "0");
+    }
+
+    async function sha256Hex(plainText) {
+      const normalized = String(plainText ?? "");
+      if (window.crypto && window.crypto.subtle && typeof TextEncoder !== "undefined") {
+        const encoded = new TextEncoder().encode(normalized);
+        const buffer = await window.crypto.subtle.digest("SHA-256", encoded);
+        return Array.from(new Uint8Array(buffer))
+          .map((b) => b.toString(16).padStart(2, "0"))
+          .join("");
+      }
+      return fallbackHashHex(normalized);
+    }
+
+    async function verifySharedPassword(inputPassword) {
+      const hashed = await sha256Hex(inputPassword);
+      return hashed === SHARED_PASSWORD_SHA256;
+    }
+
     const I18N = {
       ja: {
-        title: "🎁 限定クーポン一覧 🎁",
+        title: “🎁 限定クーポン一覧 🎁",
         subtitle: "言語・カテゴリ・エリアで絞り込めます。クーポンをタップしてパスワードを入力すると詳細が開きます。パスワードはJAPAN QUALITY SIMをご購入後、メール本文に記載しております。",
         categoryLabel: "カテゴリ",
         areaLabel: "エリア",
@@ -1862,10 +1893,11 @@
         if (e.target.id === "detailModal") closeDetailModal();
       });
 
-      document.getElementById("passwordForm").addEventListener("submit", (e) => {
+      document.getElementById("passwordForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         const inputVal = document.getElementById("passwordInput").value;
-        if (inputVal === SHARED_PASSWORD) {
+        const ok = await verifySharedPassword(inputVal);
+        if (ok) {
           setUnlocked();
           closePasswordModal();
           renderCoupons();
