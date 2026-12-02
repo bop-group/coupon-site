@@ -261,11 +261,16 @@
       color: var(--text-muted);
     }
 
-    .translation-banner {
+    .status-banner {
       margin-top: 10px;
       font-size: 12px;
-      color: var(--accent);
+      color: var(--text-muted);
       min-height: 18px;
+    }
+
+    .status-banner.error {
+      color: #c62828;
+      font-weight: 700;
     }
 
     /* Coupon Grid */
@@ -719,7 +724,7 @@
         <span class="sort-hint" id="sortHint">※位置情報を許可すると近いクーポン順に表示できます</span>
       </div>
 
-      <div class="translation-banner" id="translationBanner"></div>
+      <div class="status-banner" id="statusBanner"></div>
     </section>
 
     <main class="coupon-grid" id="couponGrid"></main>
@@ -749,13 +754,13 @@
 
   <script>
     // =========================================================================
-    // 1. 基本設定・パスワードハッシュ照合・多言語辞書（日本語ソース）
+    // 1. 基本設定・パスワードハッシュ照合・UI多言語辞書
     // ※ 平文パスワードはソース上に記載せず、SHA-256ハッシュ値で照合します
     // =========================================================================
     const SHARED_PASSWORD_SHA256 = "3bd4c2ecedc54acf36f22ad5210edcc1f7dd3dae2182217540520ed608ae97d5";
+    const COUPONS_JSON_URL = "./coupons.json";
     const AUTH_STORAGE_KEY = "coupon_site_unlocked_v1";
     const USAGE_STORAGE_KEY = "coupon_site_usage_v1";
-    const TRANSLATION_CACHE_PREFIX = "coupon_site_tr_v1_";
 
     const LANG_FLAGS = {
       "ja": "🇯🇵",
@@ -765,12 +770,6 @@
       "ko": "🇰🇷"
     };
     const SUPPORTED_LANGS = Object.keys(LANG_FLAGS);
-    const MYMEMORY_LANG_MAP = {
-      "en": "en",
-      "zh-TW": "zh-TW",
-      "zh-CN": "zh-CN",
-      "ko": "ko"
-    };
 
     function fallbackHashHex(str) {
       let h1 = 0x811c9dc5;
@@ -839,15 +838,7 @@
         closedText: "定休日",
         open24hText: "24時間営業",
         allYearOpenText: "年中無休",
-        days: {
-          mon: "月",
-          tue: "火",
-          wed: "水",
-          thu: "木",
-          fri: "金",
-          sat: "土",
-          sun: "日"
-        },
+        days: { mon: "月", tue: "火", wed: "水", thu: "木", fri: "金", sat: "土", sun: "日" },
         usageTitle: "利用方法・利用記録",
         onceNote: "※1回限り有効です。スタッフに画面をご提示のうえ、利用ボタンを押すと「利用済み」になります（一度利用済みにすると元に戻せません）。",
         dailyNote: "※1日1回ご利用いただけます（毎日0:00に自動リセット）。スタッフに画面をご提示のうえ、利用ボタンを押してください。",
@@ -856,9 +847,9 @@
         step2Btn: "ステップ2：利用済みにする",
         unlimitedShowBtn: "画面を提示して利用する",
         unlimitedUsedFeedback: "利用画面を表示しました（何度でもご利用いただけます）",
+        loadingCoupons: "クーポンデータを読み込んでいます...",
+        loadErrorCoupons: "クーポンデータの読み込みに失敗しました（coupons.json を確認してください）。",
         noCoupons: "条件に一致するクーポンが見つかりませんでした。",
-        translating: "選択された言語に自動翻訳しています...",
-        translationNotice: "※一部テキストは自動翻訳（MyMemory）を使用しています。",
         geoUnsupported: "お使いのブラウザは位置情報に対応していません。",
         geoDenied: "位置情報の利用が許可されなかったため、標準順で表示しています。",
         categories: {
@@ -912,15 +903,7 @@
         closedText: "Closed",
         open24hText: "Open 24 hours",
         allYearOpenText: "Open year-round",
-        days: {
-          mon: "Mon",
-          tue: "Tue",
-          wed: "Wed",
-          thu: "Thu",
-          fri: "Fri",
-          sat: "Sat",
-          sun: "Sun"
-        },
+        days: { mon: "Mon", tue: "Tue", wed: "Wed", thu: "Thu", fri: "Fri", sat: "Sat", sun: "Sun" },
         usageTitle: "How to Use & Usage Status",
         onceNote: "*Valid once only. Show this screen to staff and tap the button to mark as Used (cannot be reset once marked Used).",
         dailyNote: "*Valid once per day (automatically resets at 0:00). Show this screen to staff and tap the button.",
@@ -929,13 +912,25 @@
         step2Btn: "Step 2: Mark as Used",
         unlimitedShowBtn: "Present Screen to Use",
         unlimitedUsedFeedback: "Screen ready to present (unlimited use)",
+        loadingCoupons: "Loading coupons...",
+        loadErrorCoupons: "Failed to load coupons.json.",
         noCoupons: "No coupons match your selected filters.",
-        translating: "Auto-translating content...",
-        translationNotice: "*Some text is auto-translated via MyMemory.",
         geoUnsupported: "Geolocation is not supported by your browser.",
         geoDenied: "Location permission was denied. Showing default order.",
-        categories: {},
-        areas: {}
+        categories: {
+          gourmet: "Food & Dining",
+          experience: "Activities & Leisure",
+          fashionBeauty: "Fashion & Beauty",
+          drugstore: "Drugstore",
+          electronics: "Electronics",
+          shopping: "Shopping"
+        },
+        areas: {
+          shibuya: "Tokyo · Shibuya",
+          shinjuku: "Tokyo · Shinjuku",
+          asakusa: "Tokyo · Asakusa",
+          umeda: "Osaka · Umeda"
+        }
       },
       "zh-TW": {
         title: "🎁 限定優惠券一覽 🎁",
@@ -973,15 +968,7 @@
         closedText: "公休",
         open24hText: "24 小時營業",
         allYearOpenText: "全年無休",
-        days: {
-          mon: "一",
-          tue: "二",
-          wed: "三",
-          thu: "四",
-          fri: "五",
-          sat: "六",
-          sun: "日"
-        },
+        days: { mon: "一", tue: "二", wed: "三", thu: "四", fri: "五", sat: "六", sun: "日" },
         usageTitle: "使用方式與紀錄",
         onceNote: "※限使用一次。向店員出示畫面並按下使用按鈕後將顯示為「已使用」（標記為已使用後無法重設）。",
         dailyNote: "※每日可使用一次（每日 0:00 自動重設）。向店員出示畫面並按下使用按鈕。",
@@ -990,13 +977,25 @@
         step2Btn: "步驟 2：標記為已使用",
         unlimitedShowBtn: "出示畫面使用",
         unlimitedUsedFeedback: "已準備好出示畫面（可多次使用）",
+        loadingCoupons: "正在載入優惠券資料...",
+        loadErrorCoupons: "無法載入 coupons.json。",
         noCoupons: "找不到符合條件的優惠券。",
-        translating: "正在自動翻譯內容...",
-        translationNotice: "*部分內容由 MyMemory 自動翻譯。",
         geoUnsupported: "您的瀏覽器不支援定位功能。",
         geoDenied: "未取得定位權限，改以預設順序顯示。",
-        categories: {},
-        areas: {}
+        categories: {
+          gourmet: "美食餐飲",
+          experience: "體驗與休閒",
+          fashionBeauty: "服飾與美妝",
+          drugstore: "藥妝店",
+          electronics: "電器賣場",
+          shopping: "購物商場"
+        },
+        areas: {
+          shibuya: "東京・澀谷",
+          shinjuku: "東京・新宿",
+          asakusa: "東京・淺草",
+          umeda: "大阪・梅田"
+        }
       },
       "zh-CN": {
         title: "🎁 限定优惠券一览 🎁",
@@ -1034,15 +1033,7 @@
         closedText: "休息日",
         open24hText: "24 小时营业",
         allYearOpenText: "全年无休",
-        days: {
-          mon: "一",
-          tue: "二",
-          wed: "三",
-          thu: "四",
-          fri: "五",
-          sat: "六",
-          sun: "日"
-        },
+        days: { mon: "一", tue: "二", wed: "三", thu: "四", fri: "五", sat: "六", sun: "日" },
         usageTitle: "使用方法与记录",
         onceNote: "※限使用一次。向店员出示画面并按下使用按钮后将显示为“已使用”（标记为已使用后无法重置）。",
         dailyNote: "※每日可使用一次（每日 0:00 自动重置）。向店员出示画面并按下使用按钮。",
@@ -1051,13 +1042,25 @@
         step2Btn: "步骤 2：标记为已使用",
         unlimitedShowBtn: "出示画面使用",
         unlimitedUsedFeedback: "已准备好出示画面（可多次使用）",
+        loadingCoupons: "正在加载优惠券数据...",
+        loadErrorCoupons: "无法加载 coupons.json。",
         noCoupons: "找不到符合条件的优惠券。",
-        translating: "正在自动翻译内容...",
-        translationNotice: "*部分内容由 MyMemory 自动翻译。",
         geoUnsupported: "您的浏览器不支持定位功能。",
         geoDenied: "未获取定位权限，改为按默认顺序显示。",
-        categories: {},
-        areas: {}
+        categories: {
+          gourmet: "美食餐饮",
+          experience: "体验与休闲",
+          fashionBeauty: "服饰与美妆",
+          drugstore: "药妆店",
+          electronics: "电器商场",
+          shopping: "购物商场"
+        },
+        areas: {
+          shibuya: "东京・涩谷",
+          shinjuku: "东京・新宿",
+          asakusa: "东京・浅草",
+          umeda: "大阪・梅田"
+        }
       },
       ko: {
         title: "🎁 한정 쿠폰 목록 🎁",
@@ -1095,15 +1098,7 @@
         closedText: "휴무일",
         open24hText: "24시간 영업",
         allYearOpenText: "연중무휴",
-        days: {
-          mon: "월",
-          tue: "화",
-          wed: "수",
-          thu: "목",
-          fri: "금",
-          sat: "토",
-          sun: "일"
-        },
+        days: { mon: "월", tue: "화", wed: "수", thu: "목", fri: "금", sat: "토", sun: "일" },
         usageTitle: "이용 방법 및 기록",
         onceNote: "*1회만 사용 가능합니다. 직원에게 화면을 보여준 뒤 이용 버튼을 누르면 '사용 완료'가 됩니다(사용 완료 후에는 되돌릴 수 없습니다).",
         dailyNote: "*1일 1회 이용 가능합니다(매일 0:00 자동 초기화). 직원에게 화면을 보여준 뒤 이용 버튼을 눌러 주세요.",
@@ -1112,163 +1107,33 @@
         step2Btn: "2단계: 사용 완료 처리",
         unlimitedShowBtn: "화면 제시하여 이용하기",
         unlimitedUsedFeedback: "제시 화면이 준비되었습니다(횟수 제한 없이 이용 가능)",
+        loadingCoupons: "쿠폰 데이터를 불러오는 중입니다...",
+        loadErrorCoupons: "coupons.json을 불러오지 못했습니다.",
         noCoupons: "선택한 조건에 맞는 쿠폰이 없습니다.",
-        translating: "선택한 언어로 자동 번역 중입니다...",
-        translationNotice: "*일부 텍스트는 MyMemory 자동 번역이 적용되었습니다.",
         geoUnsupported: "브라우저에서 위치 정보를 지원하지 않습니다.",
         geoDenied: "위치 권한이 거부되어 기본 순서로 표시합니다.",
-        categories: {},
-        areas: {}
+        categories: {
+          gourmet: "맛집·식품",
+          experience: "체험·레저",
+          fashionBeauty: "패션·뷰티",
+          drugstore: "드럭스토어",
+          electronics: "가전양판점",
+          shopping: "쇼핑"
+        },
+        areas: {
+          shibuya: "도쿄·시부야",
+          shinjuku: "도쿄·신주쿠",
+          asakusa: "도쿄·아사쿠사",
+          umeda: "오사카·우메다"
+        }
       }
     };
 
-    // 日本語ソースからカテゴリキー・エリアキーを動的生成
     const CATEGORY_KEYS = Object.keys(I18N.ja.categories);
     const AREA_KEYS = Object.keys(I18N.ja.areas);
 
-    for (const lang of ["en", "zh-TW", "zh-CN", "ko"]) {
-      for (const key of CATEGORY_KEYS) {
-        if (!I18N[lang].categories[key]) {
-          I18N[lang].categories[key] = I18N.ja.categories[key];
-        }
-      }
-      for (const key of AREA_KEYS) {
-        if (!I18N[lang].areas[key]) {
-          I18N[lang].areas[key] = I18N.ja.areas[key];
-        }
-      }
-    }
-
     // =========================================================================
-    // 2. クーポンデータ（日本語ソース）
-    // - areaKeys: ["shinjuku", "shibuya"] のように複数エリア指定可（単数 areaKey も互換対応）
-    // - usageLimit: "once"（1回限り・リセット不可）, "daily"（1日1回・毎日0:00自動リセット）, "unlimited"（何回でも利用可）
-    // - openingHours: 曜日別営業時間リスト（例: { dayKey: "mon", time: "11:00〜22:00", isClosed: false, specialKey: "" }）
-    //     specialKey に "closed" / "24h" / "all_year" を指定すると各言語の定型文に自動変換
-    // - hoursNote: 営業時間に関する補足メモ（L.O. や祝日変動など）
-    // - image: 一覧カードサムネイル用（1200x750 推奨・cover表示）
-    // - detailImage: 詳細モーダル最上部に元比率・見切れなし（contain表示）で出す画像（未設定なら image を使用）
-    // - hideMap: true にすると住所があってもGoogleマップリンクを非表示
-    // - lat / lng: 特定拠点がないチェーン店などは null 指定可
-    // - bookingNote / bookingUrl: 事前予約や外部予約サイト誘導が必要な場合に設定
-    // =========================================================================
-    const COUPONS = [
-      {
-        id: "cpn-01",
-        categoryKey: "gourmet",
-        areaKeys: ["shibuya", "shinjuku"],
-        usageLimit: "once",
-        title: "【初回限定】お会計から20%OFF",
-        summary: "渋谷・新宿の対象店舗で使える割引クーポン",
-        description: "ご来店時にスタッフへ本画面をご提示ください。お会計総額から20%割引いたします。他の割引サービスとの併用はできません。",
-        couponCode: "SHIBUYA20",
-        storeName: "BOP CAFE SHIBUYA / SHINJUKU",
-        address: "東京都渋谷区道玄坂1-2-3",
-        hideMap: false,
-        phone: "03-1234-5678",
-        openingHours: [
-          { dayKey: "mon", time: "11:00〜22:00" },
-          { dayKey: "tue", time: "11:00〜22:00" },
-          { dayKey: "wed", time: "", isClosed: true, specialKey: "closed" },
-          { dayKey: "thu", time: "11:00〜22:00" },
-          { dayKey: "fri", time: "11:00〜23:00" },
-          { dayKey: "sat", time: "10:00〜23:00" },
-          { dayKey: "sun", time: "10:00〜21:00" }
-        ],
-        hoursNote: "ラストオーダーは閉店の30分前",
-        lat: 35.6580,
-        lng: 139.7016,
-        image: "./images/bop.jpg",
-        detailImage: "./images/bop111.jpg",
-        bookingNote: "",
-        bookingUrl: ""
-      },
-      {
-        id: "cpn-02",
-        categoryKey: "drugstore",
-        areaKeys: ["shinjuku"],
-        usageLimit: "daily",
-        title: "免税＋追加割引クーポン（1日1回）",
-        summary: "毎日0:00にリセット！滞在中いつでも使いやすい特典",
-        description: "お会計時に本画面をご提示ください。毎日0:00にリセットされ、1日1回ご利用いただけます。",
-        couponCode: "DRUG-DAILY",
-        storeName: "ドラッグストア対象店舗",
-        address: "全国の対象店舗",
-        hideMap: true,
-        phone: "",
-        openingHours: [
-          { dayKey: "mon", time: "09:00〜23:00" },
-          { dayKey: "tue", time: "09:00〜23:00" },
-          { dayKey: "wed", time: "09:00〜23:00" },
-          { dayKey: "thu", time: "09:00〜23:00" },
-          { dayKey: "fri", time: "09:00〜23:00" },
-          { dayKey: "sat", time: "09:00〜23:00" },
-          { dayKey: "sun", time: "09:00〜23:00" }
-        ],
-        hoursNote: "営業時間は店舗により異なる場合があります",
-        lat: null,
-        lng: null,
-        image: "https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=1200&q=80",
-        detailImage: "",
-        bookingNote: "",
-        bookingUrl: ""
-      },
-      {
-        id: "cpn-03",
-        categoryKey: "experience",
-        areaKeys: ["shibuya"],
-        usageLimit: "once",
-        title: "ワークショップ体験 500円OFF",
-        summary: "人気のものづくり体験がお得に楽しめる",
-        description: "事前予約制のワークショップ体験が500円OFFになるクーポンです。予約フォームのクーポンコード欄にコードを入力し、当日は本画面をご提示ください。",
-        couponCode: "ART500",
-        storeName: "渋谷アートスタジオ",
-        address: "東京都渋谷区神宮前5-8-2",
-        hideMap: false,
-        phone: "03-3456-7890",
-        openingHours: [
-          { dayKey: "mon", time: "", isClosed: true, specialKey: "closed" },
-          { dayKey: "tue", time: "10:00〜19:00" },
-          { dayKey: "wed", time: "10:00〜19:00" },
-          { dayKey: "thu", time: "10:00〜19:00" },
-          { dayKey: "fri", time: "10:00〜20:00" },
-          { dayKey: "sat", time: "10:00〜20:00" },
-          { dayKey: "sun", time: "10:00〜19:00" }
-        ],
-        hoursNote: "最終受付は閉館の1時間前",
-        lat: 35.6641,
-        lng: 139.7055,
-        image: "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=1200&q=80",
-        detailImage: "",
-        bookingNote: "事前予約が必須です。以下の「予約サイトを開く」から日時をご予約のうえ、予約画面でクーポンコード「ART500」を入力してください。",
-        bookingUrl: "https://example.com/booking/shibuya-workshop"
-      },
-      {
-        id: "cpn-04",
-        categoryKey: "shopping",
-        areaKeys: ["umeda"],
-        usageLimit: "unlimited",
-        title: "対象ショップ 100円引きクーポン",
-        summary: "期間中何度でも使えるお買い物クーポン",
-        description: "お会計時にクーポンコードまたは利用画面をご提示ください。対象商品に適用可能です。",
-        couponCode: "UMEDA100",
-        storeName: "梅田ショッピングスポット",
-        address: "大阪府大阪市北区梅田2-5-25",
-        hideMap: false,
-        phone: "06-1234-5678",
-        openingHours: [],
-        hoursNote: "",
-        lat: 34.7024,
-        lng: 135.4959,
-        image: "https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=1200&q=80",
-        detailImage: "",
-        bookingNote: "",
-        bookingUrl: ""
-      }
-    ];
-
-    // =========================================================================
-    // 3. アプリケーション状態・利用記録（daily 0:00 自動リセット対応）
+    // 2. アプリケーション状態・JSON読み込み・利用記録
     // =========================================================================
     const state = {
       lang: "ja",
@@ -1278,9 +1143,41 @@
       userLocation: null,
       activeCouponId: null,
       pendingCouponIdAfterAuth: null,
-      translatedCache: {},
-      unlimitedNoticeActive: false
+      unlimitedNoticeActive: false,
+      coupons: [],
+      isLoading: true,
+      loadError: false
     };
+
+    async function loadCouponsFromJson() {
+      state.isLoading = true;
+      state.loadError = false;
+      renderStatusBanner();
+      renderCoupons();
+
+      try {
+        const res = await fetch(`${COUPONS_JSON_URL}?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        const list = Array.isArray(data) ? data : data?.coupons;
+        if (!Array.isArray(list)) {
+          throw new Error("Invalid coupons format");
+        }
+        state.coupons = list;
+        state.isLoading = false;
+        state.loadError = false;
+      } catch (err) {
+        console.error("Failed to load coupons.json:", err);
+        state.coupons = [];
+        state.isLoading = false;
+        state.loadError = true;
+      }
+
+      renderStatusBanner();
+      renderCoupons();
+    }
 
     function getTodayKey() {
       const now = new Date();
@@ -1350,79 +1247,9 @@
       return [];
     }
 
-    // =========================================================================
-    // 4. 自動翻訳（MyMemory API + sessionStorage キャッシュ）
-    // =========================================================================
-    async function translateText(text, targetLang) {
-      if (!text || targetLang === "ja") return text;
-      const apiLang = MYMEMORY_LANG_MAP[targetLang];
-      if (!apiLang) return text;
-
-      const cacheKey = `${TRANSLATION_CACHE_PREFIX}${targetLang}_${text}`;
-      const cachedSession = sessionStorage.getItem(cacheKey);
-      if (cachedSession) return cachedSession;
-
-      try {
-        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=ja|${encodeURIComponent(apiLang)}`;
-        const res = await fetch(url);
-        if (!res.ok) return text;
-        const data = await res.json();
-        const translated = data?.responseData?.translatedText;
-        if (translated && typeof translated === "string") {
-          sessionStorage.setItem(cacheKey, translated);
-          return translated;
-        }
-      } catch (err) {
-        console.warn("Translation fallback:", err);
-      }
-      return text;
-    }
-
-    async function ensureLanguageTranslated(lang) {
-      const bannerEl = document.getElementById("translationBanner");
-      if (lang === "ja") {
-        bannerEl.textContent = "";
-        return;
-      }
-
-      if (state.translatedCache[lang]) {
-        bannerEl.textContent = I18N[lang].translationNotice;
-        return;
-      }
-
-      bannerEl.textContent = I18N[lang].translating;
-
-      for (const key of CATEGORY_KEYS) {
-        if (I18N[lang].categories[key] === I18N.ja.categories[key]) {
-          I18N[lang].categories[key] = await translateText(I18N.ja.categories[key], lang);
-        }
-      }
-      for (const key of AREA_KEYS) {
-        if (I18N[lang].areas[key] === I18N.ja.areas[key]) {
-          I18N[lang].areas[key] = await translateText(I18N.ja.areas[key], lang);
-        }
-      }
-
-      const couponTranslations = {};
-      for (const cp of COUPONS) {
-        couponTranslations[cp.id] = {
-          title: await translateText(cp.title, lang),
-          summary: await translateText(cp.summary, lang),
-          description: await translateText(cp.description, lang),
-          bookingNote: cp.bookingNote ? await translateText(cp.bookingNote, lang) : "",
-          hoursNote: cp.hoursNote ? await translateText(cp.hoursNote, lang) : "",
-          storeName: await translateText(cp.storeName, lang),
-          address: cp.address ? await translateText(cp.address, lang) : ""
-        };
-      }
-
-      state.translatedCache[lang] = couponTranslations;
-      bannerEl.textContent = I18N[lang].translationNotice;
-    }
-
     function getLocalizedCoupon(coupon) {
       if (state.lang === "ja") return coupon;
-      const tr = state.translatedCache[state.lang]?.[coupon.id];
+      const tr = coupon.translations?.[state.lang];
       if (!tr) return coupon;
       return {
         ...coupon,
@@ -1437,7 +1264,7 @@
     }
 
     // =========================================================================
-    // 5. 距離計算（Haversine）
+    // 3. 距離計算（Haversine）
     // =========================================================================
     function calcDistanceKm(lat1, lon1, lat2, lon2) {
       if (
@@ -1464,7 +1291,7 @@
     }
 
     // =========================================================================
-    // 6. 画面描画
+    // 4. 画面描画
     // =========================================================================
     function t() {
       return I18N[state.lang] || I18N.ja;
@@ -1482,6 +1309,20 @@
         badge.className = "auth-badge locked";
         badge.textContent = dict.lockedBadge;
         openBtn.style.display = "inline-flex";
+      }
+    }
+
+    function renderStatusBanner() {
+      const dict = t();
+      const banner = document.getElementById("statusBanner");
+      banner.className = "status-banner";
+      if (state.isLoading) {
+        banner.textContent = dict.loadingCoupons;
+      } else if (state.loadError) {
+        banner.classList.add("error");
+        banner.textContent = dict.loadErrorCoupons;
+      } else {
+        banner.textContent = "";
       }
     }
 
@@ -1507,6 +1348,7 @@
       sortBtn.querySelector("span").textContent = state.sortByDistance ? dict.sortActive : dict.sortByDistance;
 
       updateAuthUI();
+      renderStatusBanner();
     }
 
     function renderFilterChips() {
@@ -1586,25 +1428,43 @@
     function renderCoupons() {
       const dict = t();
       const grid = document.getElementById("couponGrid");
+      grid.innerHTML = "";
 
-      let list = COUPONS.filter((cp) => {
-        const matchCat = state.selectedCategory === "all" || cp.categoryKey === state.selectedCategory;
-        const areaList = getCouponAreaList(cp);
-        const matchArea = state.selectedArea === "all" || areaList.includes(state.selectedArea);
-        return matchCat && matchArea;
-      }).map((cp) => {
-        const distKm =
-          state.userLocation
-            ? calcDistanceKm(state.userLocation.lat, state.userLocation.lng, cp.lat, cp.lng)
-            : null;
-        return { raw: cp, localized: getLocalizedCoupon(cp), distKm };
-      });
+      if (state.isLoading) {
+        const loading = document.createElement("div");
+        loading.className = "empty-state";
+        loading.textContent = dict.loadingCoupons;
+        grid.appendChild(loading);
+        return;
+      }
+
+      if (state.loadError) {
+        const errBox = document.createElement("div");
+        errBox.className = "empty-state";
+        errBox.textContent = dict.loadErrorCoupons;
+        grid.appendChild(errBox);
+        return;
+      }
+
+      let list = state.coupons
+        .filter((cp) => {
+          const matchCat = state.selectedCategory === "all" || cp.categoryKey === state.selectedCategory;
+          const areaList = getCouponAreaList(cp);
+          const matchArea = state.selectedArea === "all" || areaList.includes(state.selectedArea);
+          return matchCat && matchArea;
+        })
+        .map((cp) => {
+          const distKm =
+            state.userLocation
+              ? calcDistanceKm(state.userLocation.lat, state.userLocation.lng, cp.lat, cp.lng)
+              : null;
+          return { raw: cp, localized: getLocalizedCoupon(cp), distKm };
+        });
 
       if (state.sortByDistance && state.userLocation) {
         list.sort((a, b) => a.distKm - b.distKm);
       }
 
-      grid.innerHTML = "";
       if (list.length === 0) {
         const empty = document.createElement("div");
         empty.className = "empty-state";
@@ -1681,7 +1541,7 @@
     }
 
     function openDetailModal(couponId) {
-      const raw = COUPONS.find((c) => c.id === couponId);
+      const raw = state.coupons.find((c) => c.id === couponId);
       if (!raw) return;
       state.activeCouponId = couponId;
       state.unlimitedNoticeActive = false;
@@ -1712,7 +1572,7 @@
     }
 
     function renderDetailModalContent() {
-      const raw = COUPONS.find((c) => c.id === state.activeCouponId);
+      const raw = state.coupons.find((c) => c.id === state.activeCouponId);
       if (!raw) return;
       const cp = getLocalizedCoupon(raw);
       const dict = t();
@@ -1724,7 +1584,6 @@
       const areaList = getCouponAreaList(cp);
       const areaLabels = areaList.map((k) => dict.areas[k] || k).join(" / ");
 
-      // 詳細モーダル最上部の画像（detailImage があればそちらを優先、なければ一覧用 image）
       const topImageSrc = cp.detailImage || cp.image;
 
       const shouldShowMap = Boolean(raw.address) && !raw.hideMap;
@@ -1928,7 +1787,7 @@
     }
 
     // =========================================================================
-    // 7. エスケープ＆イベント登録
+    // 5. エスケープ＆イベント登録・初期起動
     // =========================================================================
     function escapeHtml(str) {
       return String(str ?? "")
@@ -1944,16 +1803,11 @@
     }
 
     function bindEvents() {
-      document.getElementById("langSelect").addEventListener("change", async (e) => {
+      document.getElementById("langSelect").addEventListener("change", (e) => {
         const nextLang = e.target.value;
         if (!SUPPORTED_LANGS.includes(nextLang)) return;
         state.lang = nextLang;
 
-        renderStaticTexts();
-        renderFilterChips();
-        renderCoupons();
-
-        await ensureLanguageTranslated(nextLang);
         renderStaticTexts();
         renderFilterChips();
         renderCoupons();
@@ -2027,11 +1881,10 @@
       });
     }
 
-    // 初期起動
     bindEvents();
     renderStaticTexts();
     renderFilterChips();
-    renderCoupons();
+    loadCouponsFromJson();
   </script>
 </body>
 </html>
