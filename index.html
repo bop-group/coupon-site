@@ -32,7 +32,7 @@
 
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK TC", "Noto Sans CJK KR", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK TC", "Noto Sans CJK SC", "Noto Sans CJK KR", "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
       background-color: var(--bg-page);
       color: var(--text-main);
       line-height: 1.6;
@@ -42,8 +42,12 @@
       color: var(--accent);
     }
 
-    button {
+    button,
+    select {
       font-family: inherit;
+    }
+
+    button {
       cursor: pointer;
     }
 
@@ -58,35 +62,44 @@
       padding: 20px 16px 64px;
     }
 
-    /* Top bar & Language Switcher */
+    /* Top bar & Language Dropdown */
     .topbar {
       display: flex;
       justify-content: flex-end;
-      gap: 6px;
       margin-bottom: 12px;
-      flex-wrap: wrap;
     }
 
-    .lang-btn {
-      border: 1px solid var(--border);
+    .lang-picker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
       background: var(--bg-surface);
-      color: var(--text-main);
-      padding: 6px 12px;
+      border: 1px solid var(--border);
       border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      transition: all 0.15s ease;
+      padding: 4px 12px 4px 10px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease;
     }
 
-    .lang-btn:hover {
+    .lang-picker:focus-within {
       border-color: var(--accent);
-      color: var(--accent);
     }
 
-    .lang-btn.active {
-      background: var(--text-main);
-      color: #ffffff;
-      border-color: var(--text-main);
+    .lang-flag-icon {
+      font-size: 18px;
+      line-height: 1;
+      user-select: none;
+    }
+
+    .lang-select {
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 2px;
+      cursor: pointer;
+      outline: none;
     }
 
     /* Header */
@@ -664,11 +677,17 @@
 </head>
 <body>
   <div class="container">
-    <div class="topbar" id="langSwitcher">
-      <button class="lang-btn active" data-lang="ja">日本語</button>
-      <button class="lang-btn" data-lang="en">English</button>
-      <button class="lang-btn" data-lang="zh-TW">繁體中文</button>
-      <button class="lang-btn" data-lang="ko">한국어</button>
+    <div class="topbar">
+      <div class="lang-picker">
+        <span class="lang-flag-icon" id="langFlagIcon" aria-hidden="true">🇯🇵</span>
+        <select class="lang-select" id="langSelect" aria-label="言語選択 / Language">
+          <option value="ja">🇯🇵 日本語</option>
+          <option value="en">🇺🇸 English</option>
+          <option value="zh-TW">🇹🇼 繁體中文</option>
+          <option value="zh-CN">🇨🇳 简体中文</option>
+          <option value="ko">🇰🇷 한국어</option>
+        </select>
+      </div>
     </div>
 
     <header class="hero">
@@ -738,10 +757,18 @@
     const USAGE_STORAGE_KEY = "coupon_site_usage_v1";
     const TRANSLATION_CACHE_PREFIX = "coupon_site_tr_v1_";
 
-    const SUPPORTED_LANGS = ["ja", "en", "zh-TW", "ko"];
+    const LANG_FLAGS = {
+      "ja": "🇯🇵",
+      "en": "🇺🇸",
+      "zh-TW": "🇹🇼",
+      "zh-CN": "🇨🇳",
+      "ko": "🇰🇷"
+    };
+    const SUPPORTED_LANGS = Object.keys(LANG_FLAGS);
     const MYMEMORY_LANG_MAP = {
       "en": "en",
       "zh-TW": "zh-TW",
+      "zh-CN": "zh-CN",
       "ko": "ko"
     };
 
@@ -971,6 +998,67 @@
         categories: {},
         areas: {}
       },
+      "zh-CN": {
+        title: "🎁 限定优惠券一览 🎁",
+        subtitle: "可按语言、类别和地区筛选。点击优惠券并输入 JAPAN QUALITY SIM 购买确认邮件中的共享密码即可查看详情。",
+        categoryLabel: "类别",
+        areaLabel: "地区",
+        allCategories: "全部类别",
+        allAreas: "全部地区",
+        sortByDistance: "按距离由近到远排序",
+        sortActive: "目前已按距离排序（再次点击可取消）",
+        sortHint: "※允许定位后即可按当前位置由近到远显示",
+        lockedBadge: "尚未解锁",
+        unlockedBadge: "已解锁（可使用所有优惠券）",
+        openPasswordBtn: "输入密码",
+        pwModalTitle: "解锁优惠券详情",
+        pwModalDesc: "请输入电子邮件中记载的共享密码。",
+        pwPlaceholder: "输入密码",
+        pwSubmit: "解锁",
+        pwError: "密码错误，请重新输入。",
+        statusAvailableOnce: "可使用（限一次）",
+        statusAvailableDaily: "可使用（每日一次・0:00 重置）",
+        statusProgress: "使用进行中",
+        statusUsed: "已使用",
+        statusUnlimited: "可重复使用",
+        couponCodeLabel: "优惠码",
+        copyCode: "复制代码",
+        copiedCode: "已复制",
+        bookingTitle: "事前预约与代码使用说明",
+        openBookingSite: "前往预约网站",
+        storeLabel: "店铺／设施名称",
+        addressLabel: "地址／地图",
+        openMap: "在 Google 地图中打开",
+        phoneLabel: "电话",
+        hoursLabel: "营业时间",
+        closedText: "休息日",
+        open24hText: "24 小时营业",
+        allYearOpenText: "全年无休",
+        days: {
+          mon: "一",
+          tue: "二",
+          wed: "三",
+          thu: "四",
+          fri: "五",
+          sat: "六",
+          sun: "日"
+        },
+        usageTitle: "使用方法与记录",
+        onceNote: "※限使用一次。向店员出示画面并按下使用按钮后将显示为“已使用”（标记为已使用后无法重置）。",
+        dailyNote: "※每日可使用一次（每日 0:00 自动重置）。向店员出示画面并按下使用按钮。",
+        unlimitedNote: "※可多次使用。请直接向店铺或前台出示本画面。",
+        step1Btn: "步骤 1：开始使用",
+        step2Btn: "步骤 2：标记为已使用",
+        unlimitedShowBtn: "出示画面使用",
+        unlimitedUsedFeedback: "已准备好出示画面（可多次使用）",
+        noCoupons: "找不到符合条件的优惠券。",
+        translating: "正在自动翻译内容...",
+        translationNotice: "*部分内容由 MyMemory 自动翻译。",
+        geoUnsupported: "您的浏览器不支持定位功能。",
+        geoDenied: "未获取定位权限，改为按默认顺序显示。",
+        categories: {},
+        areas: {}
+      },
       ko: {
         title: "🎁 한정 쿠폰 목록 🎁",
         subtitle: "언어·카테고리·지역별로 필터링할 수 있습니다. 쿠폰을 탭한 뒤 JAPAN QUALITY SIM 구매 안내 메일의 비밀번호를 입력하면 상세 내용이 열립니다.",
@@ -1038,7 +1126,7 @@
     const CATEGORY_KEYS = Object.keys(I18N.ja.categories);
     const AREA_KEYS = Object.keys(I18N.ja.areas);
 
-    for (const lang of ["en", "zh-TW", "ko"]) {
+    for (const lang of ["en", "zh-TW", "zh-CN", "ko"]) {
       for (const key of CATEGORY_KEYS) {
         if (!I18N[lang].categories[key]) {
           I18N[lang].categories[key] = I18N.ja.categories[key];
@@ -1400,6 +1488,8 @@
     function renderStaticTexts() {
       const dict = t();
       document.title = `${dict.title} | Inbound Coupon Portal`;
+      document.getElementById("langFlagIcon").textContent = LANG_FLAGS[state.lang] || "🇯🇵";
+      document.getElementById("langSelect").value = state.lang;
       document.getElementById("heroTitle").textContent = dict.title;
       document.getElementById("heroSubtitle").textContent = dict.subtitle;
       document.getElementById("categoryLabel").textContent = dict.categoryLabel;
@@ -1854,28 +1944,22 @@
     }
 
     function bindEvents() {
-      document.querySelectorAll(".lang-btn").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const nextLang = btn.dataset.lang;
-          if (!SUPPORTED_LANGS.includes(nextLang)) return;
-          state.lang = nextLang;
+      document.getElementById("langSelect").addEventListener("change", async (e) => {
+        const nextLang = e.target.value;
+        if (!SUPPORTED_LANGS.includes(nextLang)) return;
+        state.lang = nextLang;
 
-          document.querySelectorAll(".lang-btn").forEach((b) => {
-            b.classList.toggle("active", b.dataset.lang === nextLang);
-          });
+        renderStaticTexts();
+        renderFilterChips();
+        renderCoupons();
 
-          renderStaticTexts();
-          renderFilterChips();
-          renderCoupons();
-
-          await ensureLanguageTranslated(nextLang);
-          renderStaticTexts();
-          renderFilterChips();
-          renderCoupons();
-          if (state.activeCouponId) {
-            renderDetailModalContent();
-          }
-        });
+        await ensureLanguageTranslated(nextLang);
+        renderStaticTexts();
+        renderFilterChips();
+        renderCoupons();
+        if (state.activeCouponId) {
+          renderDetailModalContent();
+        }
       });
 
       document.getElementById("openPasswordBtn").addEventListener("click", () => {
