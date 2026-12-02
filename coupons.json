@@ -1,0 +1,268 @@
+{
+  "coupons": [
+    {
+      "id": "cpn-01",
+      "categoryKey": "gourmet",
+      "areaKeys": ["shibuya", "shinjuku"],
+      "usageLimit": "once",
+      "title": "【初回限定】お会計から20%OFF",
+      "summary": "渋谷・新宿の対象店舗で使える割引クーポン",
+      "description": "ご来店時にスタッフへ本画面をご提示ください。お会計総額から20%割引いたします。他の割引サービスとの併用はできません。",
+      "couponCode": "SHIBUYA20",
+      "storeName": "BOP CAFE SHIBUYA / SHINJUKU",
+      "address": "東京都渋谷区道玄坂1-2-3",
+      "hideMap": false,
+      "phone": "03-1234-5678",
+      "openingHours": [
+        { "dayKey": "mon", "time": "11:00〜22:00" },
+        { "dayKey": "tue", "time": "11:00〜22:00" },
+        { "dayKey": "wed", "time": "", "isClosed": true, "specialKey": "closed" },
+        { "dayKey": "thu", "time": "11:00〜22:00" },
+        { "dayKey": "fri", "time": "11:00〜23:00" },
+        { "dayKey": "sat", "time": "10:00〜23:00" },
+        { "dayKey": "sun", "time": "10:00〜21:00" }
+      ],
+      "hoursNote": "ラストオーダーは閉店の30分前",
+      "lat": 35.658,
+      "lng": 139.7016,
+      "image": "./images/bop.jpg",
+      "detailImage": "./images/bop111.jpg",
+      "bookingNote": "",
+      "bookingUrl": "",
+      "translations": {
+        "en": {
+          "title": "[First Visit] 20% OFF Your Bill",
+          "summary": "Discount coupon valid at participating Shibuya & Shinjuku locations",
+          "description": "Please show this screen to staff upon arrival for 20% off your total bill. Cannot be combined with other offers.",
+          "storeName": "BOP CAFE SHIBUYA / SHINJUKU",
+          "address": "1-2-3 Dogenzaka, Shibuya-ku, Tokyo",
+          "hoursNote": "Last order is 30 minutes before closing",
+          "bookingNote": ""
+        },
+        "zh-TW": {
+          "title": "【首次限定】結帳享 8 折優惠",
+          "summary": "適用於澀谷、新宿指定分店的優惠券",
+          "description": "入店時請向店員出示本畫面，即可享結帳總金額 8 折優惠。恕無法與其他優惠合併使用。",
+          "storeName": "BOP CAFE SHIBUYA / SHINJUKU",
+          "address": "東京都澀谷區道玄坂 1-2-3",
+          "hoursNote": "最後點餐時間為打烊前 30 分鐘",
+          "bookingNote": ""
+        },
+        "zh-CN": {
+          "title": "【首次限定】结账享 8 折优惠",
+          "summary": "适用于涩谷、新宿指定门店的优惠券",
+          "description": "进店时请向店员出示本画面，即可享结账总金额 8 折优惠。不可与其他优惠同享。",
+          "storeName": "BOP CAFE SHIBUYA / SHINJUKU",
+          "address": "东京都涩谷区道玄坂 1-2-3",
+          "hoursNote": "最后点餐时间为打烊前 30 分钟",
+          "bookingNote": ""
+        },
+        "ko": {
+          "title": "[첫 방문 한정] 결제 금액 20% 할인",
+          "summary": "시부야·신주쿠 대상 매장에서 사용 가능한 할인 쿠폰",
+          "description": "방문 시 직원에게 본 화면을 보여주세요. 총 결제 금액에서 20% 할인됩니다. 다른 할인과 중복 적용되지 않습니다.",
+          "storeName": "BOP CAFE SHIBUYA / SHINJUKU",
+          "address": "도쿄도 시부야구 도겐자카 1-2-3",
+          "hoursNote": "라스트 오더는 영업 종료 30분 전까지",
+          "bookingNote": ""
+        }
+      }
+    },
+    {
+      "id": "cpn-02",
+      "categoryKey": "drugstore",
+      "areaKeys": ["shinjuku"],
+      "usageLimit": "daily",
+      "title": "免税＋追加割引クーポン（1日1回）",
+      "summary": "毎日0:00にリセット！滞在中いつでも使いやすい特典",
+      "description": "お会計時に本画面をご提示ください。毎日0:00にリセットされ、1日1回ご利用いただけます。",
+      "couponCode": "DRUG-DAILY",
+      "storeName": "ドラッグストア対象店舗",
+      "address": "全国の対象店舗",
+      "hideMap": true,
+      "phone": "",
+      "openingHours": [
+        { "dayKey": "mon", "time": "09:00〜23:00" },
+        { "dayKey": "tue", "time": "09:00〜23:00" },
+        { "dayKey": "wed", "time": "09:00〜23:00" },
+        { "dayKey": "thu", "time": "09:00〜23:00" },
+        { "dayKey": "fri", "time": "09:00〜23:00" },
+        { "dayKey": "sat", "time": "09:00〜23:00" },
+        { "dayKey": "sun", "time": "09:00〜23:00" }
+      ],
+      "hoursNote": "営業時間は店舗により異なる場合があります",
+      "lat": null,
+      "lng": null,
+      "image": "https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=1200&q=80",
+      "detailImage": "",
+      "bookingNote": "",
+      "bookingUrl": "",
+      "translations": {
+        "en": {
+          "title": "Tax-Free + Extra Discount Coupon (Once Daily)",
+          "summary": "Resets at 0:00 daily! Convenient perk throughout your stay",
+          "description": "Please show this screen at checkout. Resets daily at 0:00 and can be used once per day.",
+          "storeName": "Participating Drugstores",
+          "address": "Participating locations nationwide",
+          "hoursNote": "Operating hours may vary by store",
+          "bookingNote": ""
+        },
+        "zh-TW": {
+          "title": "免稅＋額外折扣優惠券（每日一次）",
+          "summary": "每日 0:00 重設！旅程中隨時好用的優惠",
+          "description": "結帳時請出示本畫面。每日 0:00 重設，每日可使用一次。",
+          "storeName": "藥妝店指定分店",
+          "address": "日本全國指定分店",
+          "hoursNote": "營業時間可能因分店而異",
+          "bookingNote": ""
+        },
+        "zh-CN": {
+          "title": "免税＋额外折扣优惠券（每日一次）",
+          "summary": "每日 0:00 重置！旅途中随时好用的优惠",
+          "description": "结账时请出示本画面。每日 0:00 重置，每日可使用一次。",
+          "storeName": "药妆店指定门店",
+          "address": "日本全国指定门店",
+          "hoursNote": "营业时间可能因门店而异",
+          "bookingNote": ""
+        },
+        "ko": {
+          "title": "면세 + 추가 할인 쿠폰 (1일 1회)",
+          "summary": "매일 0:00 초기화! 체류 중 언제든 쓰기 좋은 혜택",
+          "description": "결제 시 본 화면을 보여주세요. 매일 0:00 초기화되며 하루에 한 번 이용할 수 있습니다.",
+          "storeName": "드럭스토어 대상 매장",
+          "address": "일본 전국 대상 매장",
+          "hoursNote": "영업시간은 매장별로 다를 수 있습니다",
+          "bookingNote": ""
+        }
+      }
+    },
+    {
+      "id": "cpn-03",
+      "categoryKey": "experience",
+      "areaKeys": ["shibuya"],
+      "usageLimit": "once",
+      "title": "ワークショップ体験 500円OFF",
+      "summary": "人気のものづくり体験がお得に楽しめる",
+      "description": "事前予約制のワークショップ体験が500円OFFになるクーポンです。予約フォームのクーポンコード欄にコードを入力し、当日は本画面をご提示ください。",
+      "couponCode": "ART500",
+      "storeName": "渋谷アートスタジオ",
+      "address": "東京都渋谷区神宮前5-8-2",
+      "hideMap": false,
+      "phone": "03-3456-7890",
+      "openingHours": [
+        { "dayKey": "mon", "time": "", "isClosed": true, "specialKey": "closed" },
+        { "dayKey": "tue", "time": "10:00〜19:00" },
+        { "dayKey": "wed", "time": "10:00〜19:00" },
+        { "dayKey": "thu", "time": "10:00〜19:00" },
+        { "dayKey": "fri", "time": "10:00〜20:00" },
+        { "dayKey": "sat", "time": "10:00〜20:00" },
+        { "dayKey": "sun", "time": "10:00〜19:00" }
+      ],
+      "hoursNote": "最終受付は閉館の1時間前",
+      "lat": 35.6641,
+      "lng": 139.7055,
+      "image": "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=1200&q=80",
+      "detailImage": "",
+      "bookingNote": "事前予約が必須です。以下の「予約サイトを開く」から日時をご予約のうえ、予約画面でクーポンコード「ART500」を入力してください。",
+      "bookingUrl": "https://example.com/booking/shibuya-workshop",
+      "translations": {
+        "en": {
+          "title": "500 JPY OFF Workshop Experience",
+          "summary": "Enjoy popular hands-on craft workshops at a great value",
+          "description": "Get 500 JPY off an advance-reservation workshop. Enter the coupon code in the booking form and show this screen on the day.",
+          "storeName": "Shibuya Art Studio",
+          "address": "5-8-2 Jingumae, Shibuya-ku, Tokyo",
+          "hoursNote": "Last admission is 1 hour before closing",
+          "bookingNote": "Advance reservation is required. Book your date and time via 'Open Booking Site' below and enter coupon code 'ART500' on the booking screen."
+        },
+        "zh-TW": {
+          "title": "手作工作坊體驗現折 500 日圓",
+          "summary": "以優惠價格暢玩人氣手作體驗",
+          "description": "預約制手作工作坊現折 500 日圓。請於預約表單輸入優惠代碼，並於當日出示本畫面。",
+          "storeName": "澀谷藝術工作室",
+          "address": "東京都澀谷區神宮前 5-8-2",
+          "hoursNote": "最後入場時間為閉館前 1 小時",
+          "bookingNote": "必須事前預約。請點擊下方「前往預約網站」預約時段，並在預約畫面輸入優惠代碼「ART500」。"
+        },
+        "zh-CN": {
+          "title": "手工工作坊体验立减 500 日元",
+          "summary": "以优惠价格畅玩人气手工体验",
+          "description": "预约制手工工作坊立减 500 日元。请在预约表单输入优惠码，并于当天出示本画面。",
+          "storeName": "涩谷艺术工作室",
+          "address": "东京都涩谷区神宫前 5-8-2",
+          "hoursNote": "最后入场时间为闭馆前 1 小时",
+          "bookingNote": "必须事前预约。请点击下方“前往预约网站”预约时段，并在预约画面输入优惠码“ART500”。"
+        },
+        "ko": {
+          "title": "워크숍 체험 500엔 할인",
+          "summary": "인기 공방 체험을 알뜰하게 즐겨보세요",
+          "description": "사전 예약제 워크숍 체험 500엔 할인 쿠폰입니다. 예약 폼에 쿠폰 코드를 입력하고 당일 본 화면을 보여주세요.",
+          "storeName": "시부야 아트 스튜디오",
+          "address": "도쿄도 시부야구 진구마에 5-8-2",
+          "hoursNote": "마지막 입장은 마감 1시간 전까지",
+          "bookingNote": "사전 예약이 필수입니다. 아래 '예약 사이트 열기'에서 일정을 예약한 뒤 예약 화면에 쿠폰 코드 'ART500'을 입력해 주세요."
+        }
+      }
+    },
+    {
+      "id": "cpn-04",
+      "categoryKey": "shopping",
+      "areaKeys": ["umeda"],
+      "usageLimit": "unlimited",
+      "title": "対象ショップ 100円引きクーポン",
+      "summary": "期間中何度でも使えるお買い物クーポン",
+      "description": "お会計時にクーポンコードまたは利用画面をご提示ください。対象商品に適用可能です。",
+      "couponCode": "UMEDA100",
+      "storeName": "梅田ショッピングスポット",
+      "address": "大阪府大阪市北区梅田2-5-25",
+      "hideMap": false,
+      "phone": "06-1234-5678",
+      "openingHours": [],
+      "hoursNote": "",
+      "lat": 34.7024,
+      "lng": 135.4959,
+      "image": "https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=1200&q=80",
+      "detailImage": "",
+      "bookingNote": "",
+      "bookingUrl": "",
+      "translations": {
+        "en": {
+          "title": "100 JPY OFF Participating Shops Coupon",
+          "summary": "Shopping coupon usable as many times as you like during the period",
+          "description": "Please present the coupon code or usage screen at checkout. Applicable to eligible items.",
+          "storeName": "Umeda Shopping Spot",
+          "address": "2-5-25 Umeda, Kita-ku, Osaka",
+          "hoursNote": "",
+          "bookingNote": ""
+        },
+        "zh-TW": {
+          "title": "指定店家折價 100 日圓優惠券",
+          "summary": "活動期間內可重複使用的購物優惠券",
+          "description": "結帳時請出示優惠代碼或使用畫面，適用於指定商品。",
+          "storeName": "梅田購物景點",
+          "address": "大阪府大阪市北區梅田 2-5-25",
+          "hoursNote": "",
+          "bookingNote": ""
+        },
+        "zh-CN": {
+          "title": "指定店铺立减 100 日元优惠券",
+          "summary": "活动期间内可重复使用的购物优惠券",
+          "description": "结账时请出示优惠码或使用画面，适用于指定商品。",
+          "storeName": "梅田购物景点",
+          "address": "大阪府大阪市北区梅田 2-5-25",
+          "hoursNote": "",
+          "bookingNote": ""
+        },
+        "ko": {
+          "title": "대상 매장 100엔 할인 쿠폰",
+          "summary": "기간 중 횟수 제한 없이 쓸 수 있는 쇼핑 쿠폰",
+          "description": "결제 시 쿠폰 코드 또는 이용 화면을 보여주세요. 대상 상품에 적용됩니다.",
+          "storeName": "우메다 쇼핑 스폿",
+          "address": "오사카부 오사카시 기타구 우메다 2-5-25",
+          "hoursNote": "",
+          "bookingNote": ""
+        }
+      }
+    }
+  ]
+}
