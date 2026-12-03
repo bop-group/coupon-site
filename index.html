@@ -4,6 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>🎁 限定クーポン一覧 🎁 | Inbound Coupon Portal</title>
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-7GHQDL84TV"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-7GHQDL84TV');
+  </script>
+
   <style>
     :root {
       --bg-page: #f4f6f9;
@@ -770,6 +781,12 @@
       "ko": "🇰🇷"
     };
     const SUPPORTED_LANGS = Object.keys(LANG_FLAGS);
+
+    function trackGaEvent(eventName, params = {}) {
+      if (typeof window.gtag === "function") {
+        window.gtag("event", eventName, params);
+      }
+    }
 
     function fallbackHashHex(str) {
       let h1 = 0x811c9dc5;
@@ -1545,6 +1562,15 @@
       if (!raw) return;
       state.activeCouponId = couponId;
       state.unlimitedNoticeActive = false;
+
+      trackGaEvent("coupon_view", {
+        coupon_id: raw.id,
+        coupon_title: raw.title,
+        category_key: raw.categoryKey,
+        usage_limit: raw.usageLimit,
+        ui_lang: state.lang
+      });
+
       renderDetailModalContent();
       document.getElementById("detailModal").classList.add("open");
     }
