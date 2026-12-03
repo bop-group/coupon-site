@@ -263,6 +263,78 @@
           "bookingNote": ""
         }
       }
+    },
+    {
+      "id": "cpn-05",
+      "categoryKey": "experience",
+      "areaKeys": ["minato"],
+      "usageLimit": "daily",
+      "title": "東京タワー入場券500円割引",
+      "summary": "東京タワー展望台への入場料割引",
+      "description": "入場券購入時にクーポンコードをご提示ください。",
+      "couponCode": "tokyotower333",
+      "storeName": "東京タワー",
+      "address": "東京都港区芝公園4丁目2-8",
+      "hideMap": false,
+      "phone": "03-3333-3333",
+      "openingHours": [
+        { "dayKey": "mon", "time": "09:00〜23:00" },
+        { "dayKey": "tue", "time": "09:00〜23:00" },
+        { "dayKey": "wed", "time": "09:00〜23:00" },
+        { "dayKey": "thu", "time": "09:00〜23:00" },
+        { "dayKey": "fri", "time": "09:00〜23:00" },
+        { "dayKey": "sat", "time": "09:00〜23:00" },
+        { "dayKey": "sun", "time": "09:00〜23:00" }
+      ],
+      "hoursNote": "最終受付は閉館の1時間前",
+      "lat": 35.65867200350714,
+      "lng":  139.74549190484612,
+      "image": "./images/tokyo_t.jpg",
+      "detailImage": "",
+      "bookingNote": "",
+      "bookingUrl": "",
+      "translations": {
+        "en": {
+          "title": "¥500 Off Tokyo Tower Admission",
+          "summary": "Admission discount for Tokyo Tower Observatory",
+          "description": "Please present the coupon code when purchasing your admission ticket.",
+          "storeName": "Tokyo Tower",
+          "address": "4-2-8 Shibakoen, Minato-ku, Tokyo",
+          "hoursNote": "Last admission is 1 hour before closing",
+          "bookingNote": "",
+          "bookingUrl": ""
+        },
+        "zh-TW": {
+          "title": "東京鐵塔門票折抵 500 日圓",
+          "summary": "東京鐵塔展望台門票優惠",
+          "description": "購買門票時請出示優惠代碼。",
+          "storeName": "東京鐵塔",
+          "address": "東京都港區芝公園4丁目2-8",
+          "hoursNote": "最後入場時間為閉館前 1 小時",
+          "bookingNote": "",
+          "bookingUrl": ""
+        },
+        "zh-CN": {
+          "title": "东京铁塔门票立减 500 日元",
+          "summary": "东京铁塔展望台门票优惠",
+          "description": "购买门票时请出示优惠码。",
+          "storeName": "东京铁塔",
+          "address": "东京都港区芝公园4丁目2-8",
+          "hoursNote": "最后入场时间为闭馆前 1 小时",
+          "bookingNote": "",
+          "bookingUrl": ""
+        },
+        "ko": {
+          "title": "도쿄타워 입장권 500엔 할인",
+          "summary": "도쿄타워 전망대 입장료 할인",
+          "description": "입장권 구매 시 쿠폰 코드를 제시해 주세요.",
+          "storeName": "도쿄타워",
+          "address": "도쿄도 미나토구 시바코엔 4초메 2-8",
+          "hoursNote": "최종 입장은 폐관 1시간 전까지입니다",
+          "bookingNote": "",
+          "bookingUrl": ""
+        }
+      }
     }
   ]
 }
